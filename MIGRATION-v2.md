@@ -57,6 +57,8 @@ Set the inputs to the names v1 used. The CLI finds the existing service in the d
 
 The `mittwald-cli-version` input now defaults to `^1.29.2`, and older versions are no longer supported. If you set this input explicitly to an older version, remove it or raise it to at least `1.29.2`.
 
+Since v2.2.0, the action deploys with the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy) instead of `mw experimental deploy`, and the minimum supported CLI version is `1.31.1` (default `^1.31.1`). If you pin `mittwald-cli-version` explicitly, raise it to at least `1.31.1`.
+
 ## Environment variables
 
 `.env` handling from v1 still works: if `env-file` is not set and `.env` exists in the repository root, it is used.

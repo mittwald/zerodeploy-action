@@ -19,7 +19,7 @@ It is especially useful when speed and simplicity matter: beginners can deploy w
     mittwald-project-id: 'p-XXXXXX'
 ```
 
-The action builds the application (using its `Dockerfile` if there is one, and [Railpack](https://railpack.com) otherwise), pushes the image to a private registry in your project, deploys it as a container service and makes it available at `https://<uri-prefix>.<project-short-id>.project.space`, or at a custom hostname (see [Domains](#domains)).
+The action installs the mittwald CLI with the [`zerodeploy` plugin](https://github.com/mittwald/cli-plugin-zerodeploy) and runs `mw zerodeploy run`, which builds the application (using its `Dockerfile` if there is one, and [Railpack](https://railpack.com) otherwise), pushes the image to a private registry in your project, deploys it as a container service and makes it available at `https://<uri-prefix>.<project-short-id>.project.space`, or at a custom hostname (see [Domains](#domains)).
 
 ## Inputs
 
@@ -38,7 +38,8 @@ The action builds the application (using its `Dockerfile` if there is one, and [
 | `env-file` | Paths to environment files, one per line, relative to the repository root | no | `.env`, if it exists |
 | `wait-timeout` | How long to wait for the registry, service and domain to become ready (e.g. `600s`, `15m`) | no | `600s` |
 | `node-version` | Node.js version to use. Typically only used for development and testing purposes. | no | `24` |
-| `mittwald-cli-version` | Version selector for mittwald CLI. Typically only used for development and testing purposes. Versions below 1.29.2 are not supported; the `domain` and `no-domain` inputs require at least 1.30.0. | no | `^1.30.0` |
+| `mittwald-cli-version` | Version selector for mittwald CLI. Typically only used for development and testing purposes. Versions below 1.31.1 are not supported. | no | `^1.31.1` |
+| `zerodeploy-plugin-version` | Version selector for the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy) (`@mittwald/cli-plugin-zerodeploy`). Typically only used for development and testing purposes. | no | `^0.1.0` |
 
 ## Outputs
 
@@ -67,8 +68,6 @@ By default, the action makes the service available at `https://<uri-prefix>.<pro
 - `no-domain: true` skips the domain setup entirely and leaves all domains of the project untouched. Use this if you manage the domains of the service yourself. Domains that already point to the service keep doing so.
 
 If a domain with the resulting hostname already exists in the project, it is pointed to the deployed service instead of creating a new one.
-
-The `domain` and `no-domain` inputs require mittwald CLI 1.30.0 or later, which the default `mittwald-cli-version` already ensures.
 
 ```yaml
 - uses: mittwald/zerodeploy-action@v2
