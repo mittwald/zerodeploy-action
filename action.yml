@@ -17,9 +17,13 @@ inputs:
     required: false
     default: '24'
   mittwald-cli-version:
-    description: 'Version of the mittwald CLI to install (use a semver range)'
+    description: 'Version of the mittwald CLI to install (use a semver range; at least 1.31.1)'
     required: false
-    default: '^1.30.0'
+    default: '^1.31.1'
+  zerodeploy-plugin-version:
+    description: 'Version of the zerodeploy CLI plugin (@mittwald/cli-plugin-zerodeploy) to install (use a semver range)'
+    required: false
+    default: '^0.1.0'
   repo-subpath:
     description: 'Subpath within the repository to deploy (e.g. ./services/api), relative to the repository root'
     required: false
@@ -95,6 +99,16 @@ runs:
         echo "Mittwald CLI installed successfully"
         mw --version
 
+    - name: Install zerodeploy CLI plugin
+      shell: bash
+      env:
+        INPUT_PLUGIN_VERSION: ${{ inputs.zerodeploy-plugin-version }}
+      run: |
+        set -euo pipefail
+        echo "Installing zerodeploy CLI plugin version $INPUT_PLUGIN_VERSION..."
+        mw plugins install "@mittwald/cli-plugin-zerodeploy@$INPUT_PLUGIN_VERSION"
+        mw plugins
+
     # Phase 3: Railpack Validation
     - name: Install railpack via official installer
       shell: bash
@@ -134,7 +148,7 @@ runs:
         set -euo pipefail
         cd "$GITHUB_WORKSPACE/$INPUT_REPO_SUBPATH"
 
-        # Same derivation as the CLI's default; passed explicitly so that the
+        # Same derivation as the plugin's default; passed explicitly so that the
         # outputs always match what was actually deployed.
         service_name="$INPUT_SERVICE_NAME"
         if [ -z "$service_name" ]; then
@@ -154,7 +168,7 @@ runs:
             ;;
         esac
 
-        # Normalized the same way as by the CLI, so that the url output matches.
+        # Normalized the same way as by the plugin, so that the url output matches.
         domain=$(printf '%s' "$INPUT_DOMAIN" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
         domain="${domain%.}"
 
@@ -195,7 +209,7 @@ runs:
         fi
 
         echo "Deploying service '$service_name' to project $INPUT_PROJECT_ID"
-        mw experimental deploy "${args[@]}"
+        mw zerodeploy run "${args[@]}"
 
         echo "service-name=$service_name" >> "$GITHUB_OUTPUT"
 
